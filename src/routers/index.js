@@ -29,6 +29,11 @@ const routes = [
         name: 'signUp',
         component: () => import('@/page/SignUp.vue'),
     },
+    {
+        path: '/oauth/success',
+        name: 'OAuthSuccess',
+        component: () => import('@/page/OAuthSuccess.vue')
+    },
 ];
 
 const router = createRouter({
@@ -39,9 +44,10 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
     const hasToken = document.cookie.includes("loginDummy");
+    const publicPages = ['loginPage', 'signUp', 'OAuthSuccess'];
 
 
-    if (!hasToken && to.name !== 'loginPage' && to.name !== 'signUp') {
+    if (!hasToken && !publicPages.includes(to.name)) {
         console.log("if문 안에 있음")
         console.log("cookie 존재 하지 않음")
         next({ name: 'loginPage' });

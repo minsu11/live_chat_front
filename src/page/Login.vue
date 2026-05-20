@@ -26,7 +26,12 @@
     <div class="divider">또는</div>
 
     <div class="social-buttons">
-      <v-btn block class="google mb-2" elevation="1">
+      <v-btn
+          block
+          class="google mb-2"
+          elevation="1"
+          @click="loginWithGoogle"
+      >
         <img
             src="https://developers.google.com/identity/images/g-logo.png"
             alt="Google Logo"
@@ -37,7 +42,14 @@
         Google 로그인
       </v-btn>
 
-      <v-btn block color="#FEE500" class="kakao" dark elevation="1">
+      <v-btn
+          block
+          color="#FEE500"
+          class="kakao"
+          dark
+          elevation="1"
+          @click="loginWithKakao"
+      >
         <img
             src="@/assets/kakao.png"
             alt="Kakao Logo"
@@ -60,6 +72,8 @@ import api from '@/plugins/axios.js'
 import { connectWebSocket } from '@/services/ws-client.js'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 
+const AUTH_BASE_URL = import.meta.env.VITE_AUTH_BASE_URL
+
 export default {
   name: 'ChatLogin',
   components: {
@@ -72,6 +86,14 @@ export default {
     }
   },
   methods: {
+    loginWithGoogle() {
+      window.location.href = `${AUTH_BASE_URL}/oauth2/authorization/google`
+    },
+
+    loginWithKakao() {
+      window.location.href = `${AUTH_BASE_URL}/oauth2/authorization/kakao`
+    },
+
     async login() {
       console.log('login request')
 
