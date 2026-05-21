@@ -6,20 +6,27 @@
         :chats="chats"
         :me="me"
         :notification-permission="notificationPermission"
+        :global-notification-enabled="globalNotificationEnabled"
         @changeView="changeView"
         @open-chat="openChat"
         @group-room-created="handleGroupRoomCreated"
         @enable-browser-notification="enableBrowserNotification"
+        @toggle-global-notification="toggleGlobalNotification"
         @toast="showToast"
     />
-
     <router-view
       @room-title-updated="handleRoomTitleUpdated"
       @room-muted-updated="handleRoomMutedUpdated"
       @room-left="handleRoomLeft"
     />
 
-    <MenuDropdown />
+    <MenuDropdown @open-settings="openAppSettings" />
+    <AppSettingsModal
+        v-model="settingsModalOpen"
+        :notification-enabled="globalNotificationEnabled"
+        :notification-permission="notificationPermission"
+        @toggle-notification="toggleGlobalNotification"
+    />
 
     <div
         v-if="chatToast"
@@ -40,10 +47,11 @@ import api from "@/plugins/axios.js";
 import { fetchChats } from '@/assets/js/chats.js';
 import { openExistingChat } from '@/assets/js/chat-navigation.js';
 import { connectWebSocket, registerSubscription, disconnectWebSocket } from '@/services/ws-client.js';
+import AppSettingsModal from '@/components/AppSettingsModal.vue';
 
 export default {
   name: 'HomePage',
-  components: { Sidebar, MenuDropdown },
+  components: { Sidebar, MenuDropdown, AppSettingsModal },
   data() {
     return {
       currentView: 'friends',
@@ -60,12 +68,19 @@ export default {
 
       roomTitleCache: {},
       roomTitleRequestMap: {},
+
+      globalNotificationEnabled: true,
+      settingsModalOpen: false,
     };
   },
 
   async created() {
     this.me = await api.get("v1/users/me/profile/summary");
     await this.loadChats();
+
+    this.globalNotificationEnabled =
+        localStorage.getItem('chatalk.globalNotificationEnabled') !== 'false';
+
     this.syncNotificationPermission();
   },
 
@@ -222,6 +237,11 @@ export default {
     async handleGlobalSummaryEvent(event) {
       if (!event?.roomId) return;
 
+      if (!this.globalNotificationEnabled) {
+        console.log('🔕 전체 알림이 꺼져 있어 알림을 표시하지 않습니다.');
+        return;
+      }
+
 // 💡 [추가된 로직] 알림 차단(Mute) 상태인지 확인
       const targetRoom = this.chats.find(c => String(c.id || c.roomId) === String(event.roomId));
       if (targetRoom && targetRoom.muted) {
@@ -374,21 +394,52 @@ export default {
 
     },
 
-    onSearchFriend(keyword) {
-      this.searchKeyword = keyword;
-    },
-
-    goToSettings() {
-      this.$router.push('/settings');
-    },
-
-    logout() {
-      alert('로그아웃 되었습니다.');
-      this.$router.push('/login');
-    },
-
     showToast(message) {
       console.log(message);
+    },
+
+    openAppSettings() {
+      this.settingsModalOpen = true;
+    },
+
+    async toggleGlobalNotification() {
+      if (!('Notification' in window)) {
+        this.notificationPermission = 'unsupported';
+        this.globalNotificationEnabled = false;
+        localStorage.setItem('chatalk.globalNotificationEnabled', 'false');
+        this.showToast('이 브라우저는 알림을 지원하지 않아요.');
+        return;
+      }
+
+      if (this.globalNotificationEnabled) {
+        this.globalNotificationEnabled = false;
+        localStorage.setItem('chatalk.globalNotificationEnabled', 'false');
+        this.showToast('전체 알림을 껐어요.');
+        return;
+      }
+
+      if (Notification.permission === 'denied') {
+        this.notificationPermission = 'denied';
+        this.showToast('브라우저에서 알림이 차단되어 있어요. 사이트 권한에서 알림을 허용해 주세요.');
+        return;
+      }
+
+      if (Notification.permission === 'default') {
+        const permission = await Notification.requestPermission();
+        this.notificationPermission = permission;
+
+        if (permission !== 'granted') {
+          this.globalNotificationEnabled = false;
+          localStorage.setItem('chatalk.globalNotificationEnabled', 'false');
+          this.showToast('알림 권한이 허용되지 않았어요.');
+          return;
+        }
+      }
+
+      this.globalNotificationEnabled = true;
+      localStorage.setItem('chatalk.globalNotificationEnabled', 'true');
+      this.notificationPermission = Notification.permission;
+      this.showToast('전체 알림을 켰어요.');
     },
   },
 };

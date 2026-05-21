@@ -36,17 +36,28 @@
 
     <div class="notification-box">
       <button
-          class="notification-btn"
-          :disabled="isNotificationButtonDisabled"
-          @click="$emit('enable-browser-notification')"
+          class="notification-icon-btn"
+          :class="{ active: globalNotificationEnabled }"
+          :disabled="notificationPermission === 'unsupported'"
+          :title="notificationButtonTitle"
+          @click="$emit('toggle-global-notification')"
       >
-        {{ notificationButtonText }}
+        <v-icon>
+          {{ globalNotificationEnabled ? 'mdi-bell-ring' : 'mdi-bell-off-outline' }}
+        </v-icon>
       </button>
-      <p class="notification-status">{{ notificationStatusText }}</p>
-      <p v-if="notificationPermission === 'denied'" class="notification-guide">
-        주소창 왼쪽 사이트 권한에서 알림을 허용해 주세요.
-      </p>
+
+      <div class="notification-copy">
+        <div class="notification-title">
+          {{ globalNotificationEnabled ? '전체 알림 켜짐' : '전체 알림 꺼짐' }}
+        </div>
+        <p class="notification-status">{{ notificationStatusText }}</p>
+      </div>
     </div>
+
+    <p v-if="notificationPermission === 'denied'" class="notification-guide">
+      브라우저에서 알림이 차단되어 있어요. 주소창 왼쪽 사이트 권한에서 알림을 허용해 주세요.
+    </p>
 
 
     <!-- 대화방 헤더 -->
@@ -129,6 +140,10 @@ export default {
     notificationPermission:{
       type: String,
       default: 'unsupported'
+    },
+    globalNotificationEnabled: {
+      type: Boolean,
+      default: true
     }
   },
   data() {
@@ -152,32 +167,29 @@ export default {
   },
   computed: {
     notificationStatusText() {
+      if (!this.globalNotificationEnabled) {
+        return '새 메시지 알림을 받지 않습니다.';
+      }
+
       switch (this.notificationPermission) {
         case 'granted':
-          return '브라우저 알림이 켜져 있어요';
+          return '새 메시지가 오면 브라우저 알림을 표시합니다.';
         case 'denied':
-          return '브라우저 알림이 차단되어 있어요';
+          return '브라우저 권한이 차단되어 알림을 표시할 수 없습니다.';
         case 'default':
-          return '브라우저 알림이 꺼져 있어요';
+          return '클릭하면 브라우저 알림 권한을 요청합니다.';
         default:
-          return '이 브라우저는 알림을 지원하지 않아요';
+          return '이 브라우저는 알림을 지원하지 않습니다.';
       }
     },
-    notificationButtonText() {
-      switch (this.notificationPermission) {
-        case 'granted':
-          return '알림 켜짐';
-        case 'denied':
-          return '권한 차단됨';
-        case 'default':
-          return '브라우저 알림 켜기';
-        default:
-          return '지원 안 됨';
+
+    notificationButtonTitle() {
+      if (this.notificationPermission === 'unsupported') {
+        return '이 브라우저는 알림을 지원하지 않습니다.';
       }
-    },
-    isNotificationButtonDisabled() {
-      return this.notificationPermission === 'granted' || this.notificationPermission === 'unsupported';
-    },
+
+      return this.globalNotificationEnabled ? '전체 알림 끄기' : '전체 알림 켜기';
+    }
   },
   methods: {
     async loadFriends() {
@@ -449,38 +461,71 @@ export default {
 }
 
 .notification-box {
-  margin: 12px 0 8px;
-  padding: 10px 12px;
-  background: #f8f9fa;
-  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 12px 10px;
+  padding: 11px 12px;
+  background: #f8fbff;
+  border: 1px solid #e4efff;
+  border-radius: 18px;
 }
 
-.notification-btn {
-  width: 100%;
-  border: 0;
-  border-radius: 8px;
-  padding: 10px 12px;
-  background: #4dabf7;
-  color: white;
-  font-weight: 600;
+.notification-icon-btn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 15px;
+  background: #eef2f7;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
 }
 
-.notification-btn:disabled {
-  background: #ced4da;
+.notification-icon-btn.active {
+  background: linear-gradient(135deg, #6aa8ef 0%, #4a90e2 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 20px rgba(74, 144, 226, 0.22);
+}
+
+.notification-icon-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.notification-icon-btn:disabled {
+  opacity: 0.5;
   cursor: default;
 }
 
+.notification-copy {
+  min-width: 0;
+}
+
+.notification-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #1e293b;
+  letter-spacing: -0.03em;
+}
+
 .notification-status {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #495057;
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.35;
 }
 
 .notification-guide {
-  margin-top: 6px;
+  margin: -2px 14px 10px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: #fff7ed;
+  color: #c2410c;
   font-size: 11px;
-  color: #868e96;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 </style>
