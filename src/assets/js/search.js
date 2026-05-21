@@ -1,26 +1,66 @@
 // src/assets/js/search.js
 import api from '@/plugins/axios.js';
-import defaultProfile from '@/assets/default_image.png';
-
 
 let controller;
 
-export async function searchUserByKeyword({ keyword }) {
-  if (controller) controller.abort();
-  controller = new AbortController();
-  console.log("keyword: "+ keyword)
+function unwrapApiResponse(response) {
+  const raw = response?.data ?? response;
 
-  const res = await api.post('/v1/search/users', {
-    userId: keyword
-  });
-
-  controller = null;
-
-
-  // 공통 응답 포맷: { data: SearchUserResponse[] } 가정
-  if(!res || res.length === 0){
-    return [];
+  // axios interceptor가 이미 data만 반환하는 경우
+  if (raw?.uuid) {
+    return raw;
   }
-  console.log(res)
-  return res;
+
+  // ApiResponse<T> 형태: { status, message, data }
+  if (raw?.data?.uuid) {
+    return raw.data;
+  }
+
+  // 배열 응답 방어
+  if (Array.isArray(raw)) {
+    return raw;
+  }
+
+  if (Array.isArray(raw?.data)) {
+    return raw.data;
+  }
+
+  return null;
+}
+
+export async function searchUserByKeyword({ keyword }) {
+  if (controller) {
+    controller.abort();
+  }
+
+  controller = new AbortController();
+
+  try {
+    const normalizedKeyword = String(keyword ?? '').trim();
+
+    const response = await api.post(
+        '/v1/search/users',
+        {
+          keyword: normalizedKeyword
+        },
+        {
+          signal: controller.signal,
+          withCredentials: true
+        }
+    );
+
+    const payload = unwrapApiResponse(response);
+
+    if (!payload) {
+      return [];
+    }
+
+    if (Array.isArray(payload)) {
+      return payload;
+    }
+
+    return [payload];
+  } finally {
+    controller = null;
+  }
 }

@@ -22,15 +22,11 @@ export async function getFriends({ limit = 2, cursor = null } = {}) {
 }
 
 export async function requestFriend({ targetUserId }) {
-  // 백엔드 엔드포인트에 맞게 하나 골라서 쓰기
-  // 1) 바디로: POST /api/v1/friends/requests { targetUserId }
-  // 2) 쿼리로: POST /api/v1/friends/requests?targetId=...
-
-  console.log("targetUserId: ", targetUserId);
-  const res = await api.post('/v1/friends/register', { friendId: targetUserId }, {
-    withCredentials: true,
-  });
-  console.log(res)
+  const res = await api.post(
+      '/v1/friends/register',
+      { friendId: targetUserId },
+      { withCredentials: true }
+  );
   return res;
 }
 
