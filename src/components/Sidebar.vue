@@ -103,6 +103,7 @@
         :is-me="selectedProfile?.isMe"
         @close="closeProfile"
         @update-profile="handleUpdateProfile"
+        @open-settings="$emit('open-settings')"
     />
   </aside>
 </template>
