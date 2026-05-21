@@ -131,8 +131,13 @@
         <div v-else class="msg" :class="{ mine: m.mine, compact: m.groupedTop }">
 
           <div v-if="!m.mine" class="avatar-slot">
-            <div v-if="m.showAvatar" class="avatar">
-              <img :src="m.profileImageUrl || defaultImage" alt="profile" />
+            <div
+                class="avatar"
+                v-if="m.showAvatar"
+                :class="{ clickable: !m.mine }"
+                @click.stop="openSenderProfile(m)"
+            >
+              <img :src="m.profileImageUrl || defaultProfile" />
             </div>
           </div>
 
@@ -329,6 +334,14 @@
     </div>
 
   </div>
+
+  <ProfileModal
+      v-if="selectedProfile"
+      :user="selectedProfile"
+      :is-me="selectedProfile?.me || selectedProfile?.isMe"
+      @close="selectedProfile = null"
+      @open-settings="$emit('open-settings')"
+  />
 </template>
 
 <script>
@@ -340,10 +353,15 @@ import { uploadChatImage, uploadChatFile } from '@/assets/js/chat-file.js';
 import ChatRoomSettingsMenu from "@/components/chat/ChatRoomSettingMenu.vue";
 import EditRoomNameModal from "@/components/chat/EditRoomNameModal.vue";
 import LeaveRoomConfirmModal from "@/components/chat/LeaveRoomConfrimModal.vue";
-
+import ProfileModal from '@/components/sidebar/ProfileModal.vue';
+import { getUserProfileByUuid } from '@/assets/js/profile.js';
 export default {
   name: 'ChatPanel',
-  components: {LeaveRoomConfirmModal, EditRoomNameModal, ChatRoomSettingsMenu},
+  components: {LeaveRoomConfirmModal,
+    EditRoomNameModal,
+    ChatRoomSettingsMenu,
+    ProfileModal,
+  },
 
   data() {
     return {
@@ -423,6 +441,7 @@ export default {
 
       imageViewerOpen: false,
       imageViewerUrl: '',
+      selectedProfile: null,
     };
   },
 
@@ -1806,6 +1825,33 @@ export default {
       }
     },
 
+    async openSenderProfile(message) {
+      if (!message || message.mine) {
+        return;
+      }
+
+      const senderUuid =
+          message.senderUuid ||
+          message.sender?.uuid ||
+          message.sender?.userUuid;
+
+      if (!senderUuid) {
+        alert('상대방 프로필 정보를 찾을 수 없습니다.');
+        return;
+      }
+
+      try {
+        const profile = await getUserProfileByUuid(senderUuid);
+        this.selectedProfile = {
+          ...profile,
+          isMe: profile.me ?? profile.isMe ?? false
+        };
+      } catch (e) {
+        console.error('상대 프로필 조회 실패:', e);
+        alert('프로필을 불러오지 못했습니다.');
+      }
+    },
+
   },
 
 };
@@ -2055,6 +2101,8 @@ export default {
   display: block;
   border: 2px solid #ffffff;
   box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+
 }
 
 .msg-body {
@@ -2519,5 +2567,14 @@ export default {
   padding: 7px 14px;
   border-radius: 999px;
   text-align: center;
+}
+
+.avatar.clickable {
+  cursor: pointer;
+}
+
+.avatar.clickable:hover img {
+  transform: scale(1.04);
+  box-shadow: 0 8px 18px rgba(74, 144, 226, 0.22);
 }
 </style>

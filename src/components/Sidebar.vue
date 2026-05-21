@@ -121,6 +121,7 @@ import defaultProfile from '@/assets/default_image.png';
 import api from '@/plugins/axios.js';
 import { getFriends } from '@/assets/js/friend.js';
 import MenuDropdown from '@/components/MenuDropdown.vue';
+import {getUserProfileByUuid} from "@/assets/js/profile.js";
 
 export default {
   name: 'Sidebar',
@@ -282,10 +283,10 @@ export default {
 
     async openProfile(user) {
       try {
-        const userId = user.uuid;
-        const profile = await api.get(`/v1/users/${userId}/profile/detail`);
+        const userUuid = user.uuid;
+        const profile = getUserProfileByUuid(userUuid);
 
-        profile.uuid = userId;
+        profile.uuid = userUuid;
         this.selectedProfile = {...profile, isMe: false};
       } catch (e) {
         console.error('프로필 조회 실패', e);
