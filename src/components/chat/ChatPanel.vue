@@ -216,11 +216,15 @@
             @change="handleFileSelected"
         />
 
-        <input
+        <textarea
+            ref="composerInput"
             v-model="draft"
-            class="input"
+            class="input message-textarea"
+            rows="1"
             placeholder="메시지를 입력하세요"
-            @keyup.enter="send"
+            @input="autoResizeDraft"
+            @keydown.enter.exact.prevent="send"
+            @keydown.shift.enter.stop
         />
 
         <input
@@ -756,8 +760,8 @@ export default {
       this.showEmojiPicker = false;
 
       this.$nextTick(() => {
-        const input = this.$el.querySelector('.input');
-        input?.focus();
+        this.autoResizeDraft();
+        this.$refs.composerInput?.focus();
       });
     },
 
@@ -779,7 +783,26 @@ export default {
 
       this.draft = '';
       this.showEmojiPicker = false;
-      this.$nextTick(() => this.scrollToBottom());
+      this.$nextTick(() => {
+        this.autoResizeDraft();
+        this.scrollToBottom();
+      });
+    },
+
+    autoResizeDraft() {
+      const textarea = this.$refs.composerInput;
+
+      if (!textarea) {
+        return;
+      }
+
+      textarea.style.height = 'auto';
+
+      const maxHeight = 120;
+      const nextHeight = Math.min(textarea.scrollHeight, maxHeight);
+
+      textarea.style.height = `${nextHeight}px`;
+      textarea.style.overflowY = textarea.scrollHeight > maxHeight ? 'auto' : 'hidden';
     },
 
     async catchUpMessages() {
@@ -2006,9 +2029,28 @@ export default {
 
 .input {
   flex: 1;
+  min-height: 40px;
+  max-height: 120px;
   border: 1px solid #dee2e6;
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: 12px;
+  padding: 10px 12px;
+  outline: none;
+  resize: none;
+  overflow-y: hidden;
+  line-height: 1.45;
+  font-size: 14px;
+  font-family: inherit;
+  background: #ffffff;
+  color: #212529;
+}
+
+.input:focus {
+  border-color: #7fb2f4;
+  box-shadow: 0 0 0 3px rgba(127, 178, 244, 0.14);
+}
+
+.message-textarea {
+  white-space: pre-wrap;
 }
 
 .send {
