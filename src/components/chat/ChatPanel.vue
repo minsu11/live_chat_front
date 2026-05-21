@@ -151,8 +151,13 @@
               <div class="bubble" :class="{ mine: m.mine, groupedTop: m.groupedTop, groupedBottom: m.groupedBottom }">
                 <div v-if="m.type === 'EMOJI'" class="emoji-text">{{ m.text }}</div>
 
-                <img v-else-if="m.type === 'IMAGE'" :src="m.text" alt="chat-image" class="chat-image" />
-
+                <img
+                    v-else-if="m.type === 'IMAGE'"
+                    :src="m.text"
+                    alt="chat-image"
+                    class="chat-image"
+                    @click.stop="openImageViewer(m.text)"
+                />
                 <div v-else-if="m.type === 'FILE'" class="file-message">
                   <a :href="getFileDownloadUrl(m.text)" class="file-link" target="_blank">
                     📎 {{ getFileDisplay(m.text).fileName }}
@@ -295,6 +300,34 @@
         </div>
       </div>
     </div>
+
+    <div
+        v-if="imageViewerOpen"
+        class="image-viewer-overlay"
+        @click.self="closeImageViewer"
+    >
+      <div class="image-viewer">
+        <button class="image-viewer-close" @click="closeImageViewer">✕</button>
+
+        <img
+            :src="imageViewerUrl"
+            alt="preview"
+            class="image-viewer-img"
+        />
+
+        <div class="image-viewer-actions">
+          <a
+              :href="imageViewerUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="image-viewer-link"
+          >
+            새 탭에서 열기
+          </a>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -387,6 +420,9 @@ export default {
 // ✅ 검색 스크롤 안정화
 // 스크롤 재시도 타이머
       searchScrollTimer: null,
+
+      imageViewerOpen: false,
+      imageViewerUrl: '',
     };
   },
 
@@ -406,6 +442,7 @@ export default {
 
   beforeUnmount() {
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    document.removeEventListener('keydown', this.handleKeydown);
 
     if (this.readTimer) {
       clearTimeout(this.readTimer);
@@ -1750,7 +1787,24 @@ export default {
 
       return result;
     },
+    openImageViewer(imageUrl) {
+      if (!imageUrl) {
+        return;
+      }
 
+      this.imageViewerUrl = imageUrl;
+      this.imageViewerOpen = true;
+    },
+
+    closeImageViewer() {
+      this.imageViewerOpen = false;
+      this.imageViewerUrl = '';
+    },
+    handleKeydown(event) {
+      if (event.key === 'Escape' && this.imageViewerOpen) {
+        this.closeImageViewer();
+      }
+    },
 
   },
 
@@ -2229,10 +2283,89 @@ export default {
   max-height: 300px;
   border-radius: 16px;
   object-fit: cover;
-  cursor: pointer;
+  cursor: zoom-in;
   width: 100%;
   aspect-ratio: 4 / 3;
   background-color: #f1f5f9;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.chat-image:hover {
+  transform: scale(1.015);
+  filter: brightness(0.98);
+}
+
+.image-viewer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  background: rgba(15, 23, 42, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+
+.image-viewer {
+  position: relative;
+  max-width: min(92vw, 980px);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.image-viewer-img {
+  max-width: 100%;
+  max-height: calc(90vh - 72px);
+  border-radius: 20px;
+  object-fit: contain;
+  background: #ffffff;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+}
+
+.image-viewer-close {
+  position: absolute;
+  top: -18px;
+  right: -18px;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #1e293b;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+}
+
+.image-viewer-close:hover {
+  background: #eef6ff;
+  color: #2f80ed;
+}
+
+.image-viewer-actions {
+  margin-top: 14px;
+}
+
+.image-viewer-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #2f80ed;
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.image-viewer-link:hover {
+  background: #eef6ff;
 }
 
 .file-message {
