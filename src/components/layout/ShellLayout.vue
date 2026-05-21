@@ -12,6 +12,7 @@
         @group-room-created="handleGroupRoomCreated"
         @enable-browser-notification="enableBrowserNotification"
         @toggle-global-notification="toggleGlobalNotification"
+        @open-settings="openAppSettings"
         @toast="showToast"
     />
     <router-view
@@ -20,7 +21,6 @@
       @room-left="handleRoomLeft"
     />
 
-    <MenuDropdown @open-settings="openAppSettings" />
     <AppSettingsModal
         v-model="settingsModalOpen"
         :notification-enabled="globalNotificationEnabled"
@@ -42,7 +42,6 @@
 <script>
 import Sidebar from '@/components/Sidebar.vue';
 import defaultProfile from '@/assets/default_image.png';
-import MenuDropdown from "@/components/MenuDropdown.vue";
 import api from "@/plugins/axios.js";
 import { fetchChats } from '@/assets/js/chats.js';
 import { openExistingChat } from '@/assets/js/chat-navigation.js';
@@ -51,7 +50,7 @@ import AppSettingsModal from '@/components/AppSettingsModal.vue';
 
 export default {
   name: 'HomePage',
-  components: { Sidebar, MenuDropdown, AppSettingsModal },
+  components: { Sidebar, AppSettingsModal },
   data() {
     return {
       currentView: 'friends',
@@ -447,16 +446,14 @@ export default {
 
 <style scoped>
 .chat-layout {
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 320px minmax(0, 1fr);
+  overflow: hidden;
+  background: #f8fafc;
 }
 
-.menu-button {
-  position: absolute;
-  top: 10px;
-  right: 20px;
-}
 
 .chat-toast {
   position: fixed;

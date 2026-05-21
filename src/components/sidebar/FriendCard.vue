@@ -1,27 +1,66 @@
 <template>
   <div class="friend-card" @click="$emit('open-profile', friend)">
-    <img :src="friend.profileUrl || defaultProfile" class="avatar" />
+    <img :src="friend.profileUrl || defaultProfile" class="avatar" alt="profile" />
+
     <div class="info">
-      <div class="name">{{ friend.nickName }}</div>
-<!--      <div class="message">{{ friend.name }}</div>-->
+      <div class="name">{{ friend.nickName || friend.name || '이름 없음' }}</div>
+      <div class="message">
+        {{ friend.message || friend.statusMessage || '상태 메시지가 없습니다.' }}
+      </div>
     </div>
-    <div class="actions">
-      <button @click="$emit('remove', friend.uuid)">삭제</button>
-    </div>
+
+    <button
+        class="chat-btn"
+        :disabled="chatLoading"
+        title="대화하기"
+        @click.stop="startChat"
+    >
+      <v-icon size="18">
+        {{ chatLoading ? 'mdi-loading' : 'mdi-message-text-outline' }}
+      </v-icon>
+    </button>
   </div>
 </template>
 
 <script>
 import defaultProfile from '@/assets/default_image.png';
+import { startDirectChat } from '@/assets/js/chat-navigation.js';
 
 export default {
   name: 'FriendCard',
   props: {
-    friend: { type: Object, required: true },
+    friend: {
+      type: Object,
+      required: true
+    }
   },
+  emits: ['remove', 'open-profile'],
   data() {
-    return { defaultProfile };
+    return {
+      defaultProfile,
+      chatLoading: false
+    };
   },
+  methods: {
+    async startChat() {
+      const friendUuid = this.friend?.uuid;
+
+      if (!friendUuid) {
+        alert('상대 식별자를 찾을 수 없습니다.');
+        return;
+      }
+
+      try {
+        this.chatLoading = true;
+        await startDirectChat(this.$router, friendUuid);
+      } catch (e) {
+        console.error('친구 카드에서 채팅방 이동 실패:', e);
+        alert(e?.message || '채팅방을 여는 중 오류가 발생했습니다.');
+      } finally {
+        this.chatLoading = false;
+      }
+    }
+  }
 };
 </script>
 
@@ -29,32 +68,76 @@ export default {
 .friend-card {
   display: flex;
   align-items: center;
-  padding: 0.5rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  gap: 12px;
+  padding: 11px;
+  border: 1px solid #eef2f7;
+  border-radius: 19px;
+  background: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.035);
+  transition: all 0.18s ease;
 }
+
+.friend-card:hover {
+  transform: translateY(-1px);
+  border-color: #d9e6f5;
+  box-shadow: 0 12px 28px rgba(74, 144, 226, 0.10);
+}
+
 .avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  margin-right: 0.75rem;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  box-shadow: 0 8px 18px rgba(74, 144, 226, 0.12);
+  flex-shrink: 0;
 }
+
 .info {
   flex: 1;
+  min-width: 0;
 }
+
 .name {
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 900;
+  color: #1e293b;
+  letter-spacing: -0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.sub {
-  font-size: 0.8rem;
-  color: #666;
+
+.message {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #94a3b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.actions button {
-  background: #f44336;
-  color: white;
+
+.chat-btn {
+  width: 36px;
+  height: 36px;
   border: none;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
+  border-radius: 14px;
+  background: #eef6ff;
+  color: #2f80ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chat-btn:hover:not(:disabled) {
+  background: #dceeff;
+}
+
+.chat-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 </style>

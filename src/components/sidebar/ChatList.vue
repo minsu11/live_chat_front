@@ -341,45 +341,64 @@ export default {
 
 <style scoped>
 .list-container {
-  flex: 1;
-  overflow-y: auto;
+  padding: 4px 6px 12px;
 }
 
 .list-title {
-  font-size: 14px;
-  font-weight: bold;
-  margin-bottom: 5px;
+  margin: 0;
+  padding: 4px 4px 12px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #1e293b;
+  letter-spacing: -0.04em;
 }
 
 .list-ul {
-  list-style: none;
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
   padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
 .list-li {
-  margin-bottom: 4px;
+  padding: 0;
+  margin: 0;
 }
 
 .empty-text {
+  margin: 24px 8px;
+  padding: 28px 18px;
+  text-align: center;
+  border: 1px dashed #d9e6f5;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #94a3b8;
   font-size: 13px;
-  color: #868e96;
-  margin-top: 12px;
 }
 
 .loading {
-  margin-top: 12px;
+  padding: 18px 0;
+  text-align: center;
+  color: #94a3b8;
   font-size: 13px;
-  color: #868e96;
 }
 
 .more-btn {
-  width: 100%;
-  margin-top: 8px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: #f1f3f5;
+  width: calc(100% - 16px);
+  height: 40px;
+  margin: 12px 8px 0;
+  border: none;
+  border-radius: 15px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 900;
   cursor: pointer;
+}
+
+.more-btn:hover {
+  background: #e2e8f0;
 }
 </style>
