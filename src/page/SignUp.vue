@@ -1,225 +1,224 @@
 <template>
   <AuthLayout title="회원가입" boxClass="auth-scroll-box signup-box">
-    <div class="signup-header">
-      <div class="profile-preview">
+    <div class="signup-page">
+      <div class="signup-profile-card">
         <div class="profile-avatar">
           {{ profileInitial }}
         </div>
 
         <div class="profile-info">
           <p class="profile-name">
-            {{ nickName || '닉네임을 입력해주세요' }}
+            {{ nickName || '프로필을 만들어주세요' }}
           </p>
           <p class="profile-sub">
-            ChatOn에서 사용할 프로필입니다.
+            Chatalk에서 사용할 계정과 프로필 정보를 입력해주세요.
           </p>
         </div>
       </div>
-    </div>
 
-    <form class="signup-form" @submit.prevent="submitForm">
-      <section class="form-section">
-        <div class="section-head">
-          <p class="section-title">계정 정보</p>
-          <span class="section-desc">로그인에 사용할 정보를 입력해주세요.</span>
-        </div>
-
-        <div class="input-check-row">
-          <div
-              class="field-shell input-check-field"
-              :class="{ error: shouldShowError('id') }"
-          >
-            <input
-                v-model="id"
-                class="chat-input-native"
-                type="text"
-                placeholder="아이디"
-                autocomplete="username"
-                @input="resetInputIdCheck"
-            />
+      <form class="signup-form" @submit.prevent="submitForm">
+        <section class="form-section">
+          <div class="section-head">
+            <p class="section-title">계정 정보</p>
+            <span class="section-desc">로그인에 사용할 정보를 입력해주세요.</span>
           </div>
 
-          <v-btn
-              class="input-check-btn"
-              :loading="inputIdChecking"
-              :disabled="inputIdChecking || !id.trim()"
-              @click="checkInputId"
-          >
-            확인
-          </v-btn>
-        </div>
-
-        <p v-if="shouldShowError('id')" class="field-message error">
-          {{ fieldErrors.id }}
-        </p>
-
-        <p
-            v-if="inputIdCheckMessage"
-            class="field-message"
-            :class="inputIdChecked ? 'success' : 'error'"
-        >
-          {{ inputIdCheckMessage }}
-        </p>
-
-        <div
-            class="field-shell"
-            :class="{ error: shouldShowError('password') }"
-        >
-          <input
-              v-model="password"
-              class="chat-input-native"
-              type="password"
-              placeholder="비밀번호"
-              autocomplete="new-password"
-          />
-        </div>
-
-        <p v-if="shouldShowError('password')" class="field-message error">
-          {{ fieldErrors.password }}
-        </p>
-      </section>
-
-      <section class="form-section">
-        <div class="section-head">
-          <p class="section-title">프로필 정보</p>
-          <span class="section-desc">채팅방에서 표시될 정보를 입력해주세요.</span>
-        </div>
-
-        <div
-            class="field-shell"
-            :class="{ error: shouldShowError('name') }"
-        >
-          <input
-              v-model="name"
-              class="chat-input-native"
-              type="text"
-              placeholder="이름"
-              autocomplete="name"
-          />
-        </div>
-
-        <p v-if="shouldShowError('name')" class="field-message error">
-          {{ fieldErrors.name }}
-        </p>
-
-        <div
-            class="field-shell"
-            :class="{ error: shouldShowError('nickName') }"
-        >
-          <input
-              v-model="nickName"
-              class="chat-input-native"
-              type="text"
-              placeholder="닉네임"
-          />
-        </div>
-
-        <p v-if="shouldShowError('nickName')" class="field-message error">
-          {{ fieldErrors.nickName }}
-        </p>
-
-        <div class="gender-select">
-          <button
-              type="button"
-              class="gender-chip"
-              :class="{ active: gender === '남자' }"
-              @click="gender = '남자'"
-          >
-            남자
-          </button>
-
-          <button
-              type="button"
-              class="gender-chip"
-              :class="{ active: gender === '여자' }"
-              @click="gender = '여자'"
-          >
-            여자
-          </button>
-        </div>
-
-        <p v-if="shouldShowError('gender')" class="field-message error">
-          {{ fieldErrors.gender }}
-        </p>
-
-        <div class="two-column">
-          <div>
+          <div class="input-check-row">
             <div
-                class="field-shell"
-                :class="{ error: shouldShowError('age') }"
+                class="field-shell input-check-field"
+                :class="{ error: shouldShowError('id') }"
             >
               <input
-                  v-model="age"
+                  v-model="id"
                   class="chat-input-native"
-                  type="number"
-                  min="1"
-                  max="120"
-                  placeholder="나이"
+                  type="text"
+                  placeholder="아이디"
+                  autocomplete="username"
+                  @input="resetInputIdCheck"
               />
             </div>
 
-            <p v-if="shouldShowError('age')" class="field-message error">
-              {{ fieldErrors.age }}
-            </p>
+            <button
+                type="button"
+                class="input-check-btn"
+                :disabled="inputIdChecking || !normalizedId"
+                @click="checkInputId"
+            >
+              {{ inputIdChecking ? '확인 중' : '확인' }}
+            </button>
           </div>
 
-          <div>
-            <div class="date-field">
-              <label class="date-label">생일</label>
+          <p v-if="shouldShowError('id')" class="field-message error">
+            {{ fieldErrors.id }}
+          </p>
+
+          <p
+              v-if="inputIdCheckMessage"
+              class="field-message"
+              :class="inputIdChecked ? 'success' : 'error'"
+          >
+            {{ inputIdCheckMessage }}
+          </p>
+
+          <div
+              class="field-shell"
+              :class="{ error: shouldShowError('password') }"
+          >
+            <input
+                v-model="password"
+                class="chat-input-native"
+                type="password"
+                placeholder="비밀번호"
+                autocomplete="new-password"
+            />
+          </div>
+
+          <p v-if="shouldShowError('password')" class="field-message error">
+            {{ fieldErrors.password }}
+          </p>
+        </section>
+
+        <section class="form-section">
+          <div class="section-head">
+            <p class="section-title">프로필 정보</p>
+            <span class="section-desc">채팅방에서 표시될 정보를 입력해주세요.</span>
+          </div>
+
+          <div
+              class="field-shell"
+              :class="{ error: shouldShowError('name') }"
+          >
+            <input
+                v-model="name"
+                class="chat-input-native"
+                type="text"
+                placeholder="이름"
+                autocomplete="name"
+            />
+          </div>
+
+          <p v-if="shouldShowError('name')" class="field-message error">
+            {{ fieldErrors.name }}
+          </p>
+
+          <div
+              class="field-shell"
+              :class="{ error: shouldShowError('nickName') }"
+          >
+            <input
+                v-model="nickName"
+                class="chat-input-native"
+                type="text"
+                placeholder="닉네임"
+            />
+          </div>
+
+          <p v-if="shouldShowError('nickName')" class="field-message error">
+            {{ fieldErrors.nickName }}
+          </p>
+
+          <div class="gender-select">
+            <button
+                type="button"
+                class="gender-chip"
+                :class="{ active: gender === '남자' }"
+                @click="gender = '남자'"
+            >
+              남자
+            </button>
+
+            <button
+                type="button"
+                class="gender-chip"
+                :class="{ active: gender === '여자' }"
+                @click="gender = '여자'"
+            >
+              여자
+            </button>
+          </div>
+
+          <p v-if="shouldShowError('gender')" class="field-message error">
+            {{ fieldErrors.gender }}
+          </p>
+
+          <div class="two-column">
+            <div class="compact-field">
+              <label class="compact-label">나이</label>
+
+              <div
+                  class="field-shell"
+                  :class="{ error: shouldShowError('age') }"
+              >
+                <input
+                    :value="age"
+                    class="chat-input-native age-input"
+                    type="text"
+                    placeholder="생일 선택 시 자동 계산"
+                    readonly
+                />
+              </div>
+
+              <p v-if="shouldShowError('age')" class="field-message error">
+                {{ fieldErrors.age }}
+              </p>
+            </div>
+
+            <div class="compact-field">
+              <label class="compact-label">생일</label>
+
               <VueDatePicker
                   v-model="birth"
                   locale="ko"
                   :enable-time-picker="false"
-                  max-date="today"
+                  :max-date="new Date()"
                   type="date"
                   class="signup-date-picker"
+                  @update:model-value="handleBirthChange"
               />
+
+              <p v-if="shouldShowError('birth')" class="field-message error">
+                {{ fieldErrors.birth }}
+              </p>
             </div>
-
-            <p v-if="shouldShowError('birth')" class="field-message error">
-              {{ fieldErrors.birth }}
-            </p>
           </div>
+
+          <div
+              class="field-shell"
+              :class="{ error: shouldShowError('phoneNumber') }"
+          >
+            <input
+                v-model="phoneNumber"
+                class="chat-input-native"
+                type="text"
+                placeholder="전화번호"
+                autocomplete="tel"
+            />
+          </div>
+
+          <p v-if="shouldShowError('phoneNumber')" class="field-message error">
+            {{ fieldErrors.phoneNumber }}
+          </p>
+        </section>
+
+        <div class="signup-notice">
+          <span class="notice-dot"></span>
+          입력한 정보는 프로필과 로그인에 사용됩니다.
         </div>
 
-        <div
-            class="field-shell"
-            :class="{ error: shouldShowError('phoneNumber') }"
+        <button
+            type="submit"
+            class="signup-submit-btn"
+            :disabled="submitting"
         >
-          <input
-              v-model="phoneNumber"
-              class="chat-input-native"
-              type="text"
-              placeholder="전화번호"
-              autocomplete="tel"
-          />
-        </div>
+          {{ submitting ? '가입 처리 중...' : '가입하고 시작하기' }}
+        </button>
+      </form>
 
-        <p v-if="shouldShowError('phoneNumber')" class="field-message error">
-          {{ fieldErrors.phoneNumber }}
-        </p>
-      </section>
-
-      <div class="signup-notice">
-        <span class="notice-dot"></span>
-        입력한 정보는 프로필과 로그인에 사용됩니다.
-      </div>
-
-      <v-btn
-          block
-          type="submit"
-          class="signup-submit-btn"
-          :loading="submitting"
-          :disabled="submitting"
-      >
-        가입하고 시작하기
-      </v-btn>
-    </form>
-
-    <p class="auth-link-text">
-      이미 계정이 있으신가요?
-      <router-link to="/">로그인 →</router-link>
-    </p>
+      <p class="auth-link-text">
+        이미 계정이 있으신가요?
+        <router-link to="/">로그인 →</router-link>
+      </p>
+    </div>
   </AuthLayout>
 </template>
 
@@ -255,6 +254,7 @@ export default {
       inputIdCheckMessage: ''
     }
   },
+
   computed: {
     profileInitial() {
       const source = this.nickName || this.name || 'C'
@@ -263,6 +263,10 @@ export default {
 
     normalizedId() {
       return this.id.trim()
+    },
+
+    normalizedPhoneNumber() {
+      return this.phoneNumber.trim().replaceAll('-', '')
     },
 
     fieldErrors() {
@@ -305,9 +309,9 @@ export default {
         errors.birth = '생일을 선택해주세요.'
       }
 
-      if (!this.phoneNumber.trim()) {
+      if (!this.normalizedPhoneNumber) {
         errors.phoneNumber = '전화번호를 입력해주세요.'
-      } else if (!/^010[0-9]{7,8}$/.test(this.phoneNumber.trim())) {
+      } else if (!/^010[0-9]{7,8}$/.test(this.normalizedPhoneNumber)) {
         errors.phoneNumber = '유효한 전화번호를 입력해주세요.'
       }
 
@@ -375,6 +379,35 @@ export default {
       }
     },
 
+    handleBirthChange(selectedBirth) {
+      this.birth = selectedBirth
+
+      if (!selectedBirth) {
+        this.age = ''
+        return
+      }
+
+      this.age = String(this.calculateAge(selectedBirth))
+    },
+
+    calculateAge(birthDate) {
+      const birth = moment(birthDate)
+      const today = moment()
+
+      if (!birth.isValid()) {
+        return ''
+      }
+
+      let age = today.year() - birth.year()
+      const birthdayThisYear = birth.clone().year(today.year())
+
+      if (today.isBefore(birthdayThisYear, 'day')) {
+        age -= 1
+      }
+
+      return Math.max(age, 0)
+    },
+
     async submitForm() {
       this.submitTried = true
 
@@ -388,15 +421,13 @@ export default {
         return
       }
 
-      const birthDate = moment(this.birth).format('YYYY-MM-DD')
-
       const signData = {
         id: this.normalizedId,
         password: this.password,
         name: this.name.trim(),
-        phoneNumber: this.phoneNumber.trim(),
+        phoneNumber: this.normalizedPhoneNumber,
         nickName: this.nickName.trim(),
-        birth: birthDate,
+        birth: moment(this.birth).format('YYYY-MM-DD'),
         gender: this.gender,
         age: Number(this.age)
       }
@@ -404,9 +435,8 @@ export default {
       this.submitting = true
 
       try {
-        const response = await api.post(HOST + '/v1/users/register', signData)
+        await api.post(HOST + '/v1/users/register', signData)
 
-        console.log('회원가입 성공', response)
         alert('회원가입 성공')
         this.$router.push('/')
       } catch (e) {
@@ -422,351 +452,86 @@ export default {
 }
 </script>
 
+<style scoped src="@/assets/css/auth-signup.css"></style>
 <style scoped>
-.signup-box {
-  max-width: 460px;
-  width: 100%;
-  box-sizing: border-box;
+.dp__theme_light {
+  --dp-primary-color: #4a90e2;
+  --dp-primary-text-color: #ffffff;
+  --dp-hover-color: #eef6ff;
+  --dp-hover-text-color: #1e293b;
+  --dp-border-color: #d9e6f5;
+  --dp-menu-border-color: #d9e6f5;
+  --dp-border-color-hover: #7fb2f4;
+  --dp-border-radius: 16px;
+  --dp-font-family: inherit;
 }
 
-.signup-header {
-  margin-bottom: 18px;
+.dp__menu {
+  border: 1px solid #d9e6f5 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 18px 45px rgba(38, 78, 126, 0.16) !important;
+  overflow: hidden !important;
 }
 
-.profile-preview {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #f3f8ff, #ffffff);
-  border: 1px solid #e4efff;
-}
-
-.profile-avatar {
-  width: 46px;
-  height: 46px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #4aa3ff, #2274d8);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  font-weight: 800;
-  box-shadow: 0 8px 18px rgba(34, 116, 216, 0.24);
-  flex-shrink: 0;
-}
-
-.profile-info {
-  min-width: 0;
-}
-
-.profile-name {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  color: #111827;
-  letter-spacing: -0.4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.profile-sub {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: #6b7280;
-  letter-spacing: -0.3px;
-}
-
-.signup-form {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.form-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.section-head {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 2px;
-}
-
-.section-title {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 800;
-  color: #111827;
-  letter-spacing: -0.35px;
-}
-
-.section-desc {
-  font-size: 11px;
-  color: #9ca3af;
-  letter-spacing: -0.25px;
-}
-
-.field-shell {
-  height: 44px;
-  border-radius: 14px;
-  border: 1px solid #dfeaf7;
-  background: #ffffff;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
-  transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease,
-      background-color 0.15s ease;
-}
-
-.field-shell:hover {
-  border-color: #bddaff;
-}
-
-.field-shell:focus-within {
-  border-color: #4aa3ff;
-  box-shadow: 0 0 0 3px rgba(74, 163, 255, 0.13);
-}
-
-.field-shell.error {
-  border-color: #ef4444;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
-}
-
-.chat-input-native {
-  width: 100%;
-  height: 100%;
-  padding: 0 14px;
-  border: none;
-  outline: none;
-  border-radius: 14px;
-  background: transparent;
-  color: #111827;
-  font-size: 13px;
-  letter-spacing: -0.2px;
-}
-
-.chat-input-native::placeholder {
-  color: #a8b3c3;
-}
-
-.chat-input-native:-webkit-autofill,
-.chat-input-native:-webkit-autofill:hover,
-.chat-input-native:-webkit-autofill:focus,
-.chat-input-native:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
-  -webkit-text-fill-color: #111827 !important;
-  transition: background-color 9999s ease-in-out 0s !important;
-}
-
-.field-message {
-  margin: -6px 0 0 3px;
-  font-size: 11px;
-  line-height: 1.4;
-  letter-spacing: -0.25px;
-}
-
-.field-message.success {
-  color: #2274d8;
-}
-
-.field-message.error {
-  color: #dc2626;
-}
-
-.input-check-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.input-check-field {
-  flex: 1;
-  min-width: 0;
-}
-
-.input-check-btn {
-  height: 44px !important;
-  min-width: 70px !important;
-  padding: 0 12px !important;
-  border-radius: 14px !important;
-  background: #2274d8 !important;
-  color: #ffffff !important;
+.dp__calendar_header {
+  color: #64748b !important;
   font-size: 12px !important;
   font-weight: 800 !important;
-  letter-spacing: -0.3px;
-  box-shadow: 0 6px 14px rgba(34, 116, 216, 0.2) !important;
 }
 
-.input-check-btn:hover {
-  background: #1d66bf !important;
+.dp__month_year_select {
+  border-radius: 12px !important;
+  color: #1e293b !important;
+  font-weight: 800 !important;
 }
 
-.input-check-btn.v-btn--disabled {
-  background: #b9d7fb !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
+.dp__month_year_select:hover {
+  background: #eef6ff !important;
 }
 
-.gender-select {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.gender-chip {
-  height: 42px;
-  border: 1px solid #e6edf5;
-  border-radius: 14px;
-  background: #ffffff;
-  color: #6b7280;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: -0.3px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.gender-chip:hover {
-  border-color: #bddaff;
-  color: #2274d8;
-  background: #fbfdff;
-}
-
-.gender-chip.active {
-  border-color: #4aa3ff;
-  background: #eef6ff;
-  color: #2274d8;
-  box-shadow: 0 0 0 3px rgba(74, 163, 255, 0.11);
-}
-
-.two-column {
-  display: grid;
-  grid-template-columns: 0.7fr 1.3fr;
-  gap: 8px;
-  align-items: start;
-}
-
-.date-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.date-label {
-  font-size: 11px;
-  font-weight: 800;
-  color: #4b5563;
-  letter-spacing: -0.3px;
-}
-
-.signup-date-picker :deep(.dp__input) {
-  height: 44px !important;
-  border-radius: 14px !important;
-  border: 1px solid #dfeaf7 !important;
-  background: #ffffff !important;
-  color: #111827 !important;
+.dp__calendar_item {
   font-size: 13px !important;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04) !important;
 }
 
-.signup-date-picker :deep(.dp__input:hover) {
-  border-color: #bddaff !important;
+.dp__cell_inner {
+  border-radius: 12px !important;
+  font-weight: 700 !important;
 }
 
-.signup-date-picker :deep(.dp__input:focus) {
-  border-color: #4aa3ff !important;
-  box-shadow: 0 0 0 3px rgba(74, 163, 255, 0.13) !important;
+.dp__cell_inner:hover {
+  background: #eef6ff !important;
+  color: #2f80ed !important;
 }
 
-.signup-notice {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: #f8fbff;
-  color: #6b7280;
-  font-size: 11px;
-  letter-spacing: -0.25px;
+.dp__today {
+  border: 1px solid #7fb2f4 !important;
+  color: #2f80ed !important;
 }
 
-.notice-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: #4aa3ff;
-  flex-shrink: 0;
-}
-
-.signup-submit-btn {
-  height: 46px !important;
-  border-radius: 15px !important;
-  background: linear-gradient(135deg, #4aa3ff, #2274d8) !important;
+.dp__active_date {
+  background: linear-gradient(135deg, #6aa8ef 0%, #4a90e2 100%) !important;
   color: #ffffff !important;
-  font-size: 14px !important;
-  font-weight: 900 !important;
-  letter-spacing: -0.35px;
-  box-shadow: 0 9px 20px rgba(34, 116, 216, 0.27) !important;
+  box-shadow: 0 8px 16px rgba(74, 144, 226, 0.22) !important;
 }
 
-.signup-submit-btn:hover {
-  filter: brightness(0.98);
+.dp__action_row {
+  padding: 10px 12px !important;
+  border-top: 1px solid #eef2f7 !important;
 }
 
-.signup-submit-btn.v-btn--disabled {
-  background: #d7e2ef !important;
+.dp__action_button {
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+}
+
+.dp__action_select {
+  background: #4a90e2 !important;
   color: #ffffff !important;
-  box-shadow: none !important;
 }
 
-.auth-link-text {
-  margin-top: 14px;
-  text-align: center;
-  font-size: 13px;
-  color: #6b7280;
-  letter-spacing: -0.25px;
+.dp__action_cancel {
+  color: #64748b !important;
 }
 
-.auth-link-text a {
-  color: #2274d8;
-  font-weight: 800;
-  text-decoration: none;
-}
 
-.auth-link-text a:hover {
-  text-decoration: underline;
-}
-
-@media (max-width: 600px) {
-  .profile-preview {
-    padding: 12px;
-  }
-
-  .profile-avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
-    font-size: 18px;
-  }
-
-  .two-column {
-    grid-template-columns: 1fr;
-  }
-
-  .input-check-row {
-    gap: 6px;
-  }
-
-  .input-check-btn {
-    min-width: 64px !important;
-    padding: 0 10px !important;
-  }
-}
 </style>

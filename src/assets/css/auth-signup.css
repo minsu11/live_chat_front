@@ -1,68 +1,32 @@
-/* src/assets/css/auth-signup.css */
-
-/* =========================
-   Signup Box
-========================= */
-
-.signup-box {
-    max-width: 460px;
-    width: 100%;
-    box-sizing: border-box;
+.signup-page {
+    display: flex;
+    flex-direction: column;
 }
 
-.auth-scroll-box.signup-box,
-.signup-box.auth-scroll-box {
-    max-height: 86vh;
-    overflow-y: auto;
-    padding-right: 4px;
-}
-
-.auth-scroll-box.signup-box::-webkit-scrollbar,
-.signup-box.auth-scroll-box::-webkit-scrollbar {
-    width: 6px;
-}
-
-.auth-scroll-box.signup-box::-webkit-scrollbar-thumb,
-.signup-box.auth-scroll-box::-webkit-scrollbar-thumb {
-    background: #d1d9e6;
-    border-radius: 999px;
-}
-
-.auth-scroll-box.signup-box::-webkit-scrollbar-track,
-.signup-box.auth-scroll-box::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-/* =========================
-   Header / Profile Preview
-========================= */
-
-.signup-header {
-    margin-bottom: 18px;
-}
-
-.profile-preview {
+.signup-profile-card {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 14px;
+    margin-bottom: 22px;
     border-radius: 18px;
     background: linear-gradient(135deg, #f3f8ff, #ffffff);
     border: 1px solid #e4efff;
+    box-shadow: 0 10px 28px rgba(74, 144, 226, 0.08);
 }
 
 .profile-avatar {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
     border-radius: 16px;
-    background: linear-gradient(135deg, #4aa3ff, #2274d8);
+    background: linear-gradient(135deg, #6aa8ef 0%, #4a90e2 100%);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    font-weight: 800;
-    box-shadow: 0 8px 18px rgba(34, 116, 216, 0.24);
+    font-size: 21px;
+    font-weight: 900;
+    box-shadow: 0 10px 24px rgba(74, 144, 226, 0.26);
     flex-shrink: 0;
 }
 
@@ -72,195 +36,109 @@
 
 .profile-name {
     margin: 0;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 800;
-    color: #111827;
-    letter-spacing: -0.4px;
+    color: #1e293b;
+    letter-spacing: -0.03em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .profile-sub {
-    margin: 4px 0 0;
-    font-size: 12px;
-    color: #6b7280;
-    letter-spacing: -0.3px;
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #7b8794;
+    letter-spacing: -0.02em;
 }
-
-/* =========================
-   Form Layout
-========================= */
 
 .signup-form {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
 }
 
 .form-section {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
 }
 
 .section-head {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     margin-bottom: 2px;
 }
 
 .section-title {
     margin: 0;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
-    color: #111827;
-    letter-spacing: -0.35px;
+    color: #1e293b;
+    letter-spacing: -0.03em;
 }
 
 .section-desc {
-    font-size: 11px;
-    color: #9ca3af;
-    letter-spacing: -0.25px;
+    font-size: 12px;
+    color: #94a3b8;
+    letter-spacing: -0.02em;
 }
 
-/* =========================
-   Custom Field Shell
-   실제 디자인은 wrapper가 담당
-========================= */
-
 .field-shell {
-    min-height: 42px;
-    border-radius: 14px;
-    border: 1px solid #dfeaf7;
+    width: 100%;
+    height: 50px;
+    border: 1px solid #d9e6f5;
+    border-radius: 16px;
     background: #ffffff;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
-    transition:
-            border-color 0.15s ease,
-            box-shadow 0.15s ease,
-            background-color 0.15s ease;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: all 0.2s ease;
 }
 
 .field-shell:hover {
     border-color: #bddaff;
-    box-shadow: 0 4px 12px rgba(34, 116, 216, 0.08);
 }
 
 .field-shell:focus-within {
-    border-color: #4aa3ff;
-    box-shadow: 0 0 0 3px rgba(74, 163, 255, 0.13);
+    border-color: #7fb2f4;
+    box-shadow: 0 0 0 4px rgba(127, 178, 244, 0.16);
 }
 
-.field-shell .chat-input {
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-/* Vuetify 내부 배경/테두리/밑줄 완전 제거 */
-.field-shell .chat-input,
-.field-shell .chat-input.v-input,
-.field-shell .chat-input.v-text-field,
-.field-shell .chat-input .v-input__control,
-.field-shell .chat-input .v-input__slot,
-.field-shell .chat-input .v-text-field__slot,
-.field-shell .chat-input input {
-    background: transparent !important;
-    background-color: transparent !important;
-    background-image: none !important;
-    box-shadow: none !important;
-}
-
-.field-shell .chat-input .v-input__control {
-    min-height: 42px !important;
-}
-
-.field-shell .chat-input .v-input__slot {
-    min-height: 42px !important;
-    height: 42px !important;
-    margin: 0 !important;
-    padding: 0 14px !important;
-}
-
-/* Vuetify 밑줄 제거 */
-.field-shell .chat-input .v-input__slot::before,
-.field-shell .chat-input .v-input__slot::after {
-    display: none !important;
-    content: none !important;
-    border: 0 !important;
-}
-
-/* outlined가 혹시 남아 있어도 안 보이게 */
-.field-shell .chat-input fieldset,
-.field-shell .chat-input legend {
-    display: none !important;
-    border: 0 !important;
-}
-
-/* input text */
-.field-shell .chat-input input {
-    font-size: 13px !important;
-    color: #111827 !important;
-    letter-spacing: -0.2px;
-    padding: 0 !important;
-    margin: 0 !important;
-}
-
-/* label */
-.field-shell .chat-input label,
-.field-shell .chat-input .v-label {
-    font-size: 12px !important;
-    color: #9ca3af !important;
-    letter-spacing: -0.2px;
-}
-
-.field-shell .chat-input.v-input--is-focused label,
-.field-shell .chat-input.v-input--is-focused .v-label {
-    color: #2274d8 !important;
-}
-
-/* error message */
-.field-shell .chat-input .v-text-field__details {
-    margin: 0 !important;
-    padding: 0 4px !important;
-}
-
-.field-shell .chat-input .v-messages {
-    min-height: 16px !important;
-}
-
-.field-shell .chat-input .v-messages__message {
-    font-size: 11px !important;
-    line-height: 1.4;
-    letter-spacing: -0.25px;
-    color: #dc2626 !important;
-}
-
-/* 에러 상태는 wrapper에서 처리하기 어려우므로 v-input 상태 기반으로 보정 */
-.field-shell:has(.chat-input.error--text),
-.field-shell:has(.chat-input.v-input--has-state.error--text) {
+.field-shell.error {
     border-color: #ef4444;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.10);
 }
 
-/* 크롬 자동완성 배경 제거 */
-.field-shell .chat-input input:-webkit-autofill,
-.field-shell .chat-input input:-webkit-autofill:hover,
-.field-shell .chat-input input:-webkit-autofill:focus,
-.field-shell .chat-input input:-webkit-autofill:active {
+.chat-input-native {
+    width: 100%;
+    height: 100%;
+    padding: 0 16px;
+    border: none;
+    outline: none;
+    border-radius: 16px;
+    background: transparent;
+    color: #1e293b;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+}
+
+.chat-input-native::placeholder {
+    color: #a0aec0;
+}
+
+.chat-input-native:-webkit-autofill,
+.chat-input-native:-webkit-autofill:hover,
+.chat-input-native:-webkit-autofill:focus,
+.chat-input-native:-webkit-autofill:active {
     -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
-    -webkit-text-fill-color: #111827 !important;
+    -webkit-text-fill-color: #1e293b !important;
     transition: background-color 9999s ease-in-out 0s !important;
 }
-
-/* =========================
-   Input ID Check
-========================= */
 
 .input-check-row {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: 10px;
 }
 
 .input-check-field {
@@ -269,203 +147,207 @@
 }
 
 .input-check-btn {
-    height: 42px !important;
-    min-width: 70px !important;
-    padding: 0 12px !important;
-    border-radius: 14px !important;
-    background: #2274d8 !important;
-    color: #ffffff !important;
-    font-size: 12px !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.3px;
-    box-shadow: 0 6px 14px rgba(34, 116, 216, 0.2) !important;
+    width: 76px;
+    height: 50px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #6aa8ef 0%, #4a90e2 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(74, 144, 226, 0.22);
+    transition: all 0.2s ease;
 }
 
-.input-check-btn:hover {
-    background: #1d66bf !important;
+.input-check-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(74, 144, 226, 0.28);
 }
 
-.input-check-btn.v-btn--disabled {
-    background: #b9d7fb !important;
-    color: #ffffff !important;
-    box-shadow: none !important;
+.input-check-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
-.input-check-message {
-    margin-top: -5px;
-    padding-left: 3px;
-    font-size: 11px;
+.field-message {
+    margin: -5px 0 0 4px;
+    font-size: 12px;
     line-height: 1.4;
-    letter-spacing: -0.25px;
+    letter-spacing: -0.02em;
 }
 
-.input-check-message.success {
-    color: #2274d8;
+.field-message.success {
+    color: #2f80ed;
 }
 
-.input-check-message.error {
-    color: #dc2626;
+.field-message.error {
+    color: #ef4444;
 }
-
-/* =========================
-   Gender Chip
-========================= */
 
 .gender-select {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 10px;
 }
 
 .gender-chip {
-    height: 40px;
-    border: 1px solid #e6edf5;
-    border-radius: 14px;
+    height: 48px;
+    border: 1px solid #d9e6f5;
+    border-radius: 16px;
     background: #ffffff;
-    color: #6b7280;
-    font-size: 13px;
+    color: #64748b;
+    font-size: 14px;
     font-weight: 800;
-    letter-spacing: -0.3px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.2s ease;
 }
 
 .gender-chip:hover {
     border-color: #bddaff;
-    color: #2274d8;
-    background: #fbfdff;
+    color: #2f80ed;
 }
 
 .gender-chip.active {
-    border-color: #4aa3ff;
+    border-color: #7fb2f4;
     background: #eef6ff;
-    color: #2274d8;
-    box-shadow: 0 0 0 3px rgba(74, 163, 255, 0.11);
+    color: #2f80ed;
+    box-shadow: 0 0 0 4px rgba(127, 178, 244, 0.13);
 }
-
-.field-error {
-    margin-top: -5px;
-    font-size: 11px;
-    color: #dc2626;
-}
-
-/* =========================
-   Age + Birth
-========================= */
 
 .two-column {
     display: grid;
-    grid-template-columns: 0.7fr 1.3fr;
-    gap: 8px;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 10px;
     align-items: start;
 }
+
+.compact-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.compact-label {
+    height: 16px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    letter-spacing: -0.02em;
+}
+
+/* DatePicker input */
+.signup-date-picker {
+    width: 100%;
+}
+
+.signup-date-picker :deep(.dp__input_wrap) {
+    width: 100%;
+}
+
+.signup-date-picker :deep(.dp__input) {
+    width: 100% !important;
+    height: 50px !important;
+    padding: 0 16px 0 42px !important;
+    border: 1px solid #d9e6f5 !important;
+    border-radius: 16px !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+    font-size: 14px !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+    transition: all 0.2s ease !important;
+}
+
+.signup-date-picker :deep(.dp__input:hover) {
+    border-color: #bddaff !important;
+}
+
+.signup-date-picker :deep(.dp__input:focus) {
+    border-color: #7fb2f4 !important;
+    box-shadow: 0 0 0 4px rgba(127, 178, 244, 0.16) !important;
+}
+
+.signup-date-picker :deep(.dp__input_icon) {
+    left: 14px;
+    color: #64748b !important;
+}
+
+.signup-date-picker :deep(.dp__clear_icon) {
+    color: #94a3b8 !important;
+}
+
 
 .date-field {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    width: 100%;
+    gap: 6px;
 }
 
 .date-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
-    color: #4b5563;
-    letter-spacing: -0.3px;
+    color: #334155;
+    letter-spacing: -0.02em;
 }
-
-.signup-date-picker .dp__input {
-    height: 42px !important;
-    border-radius: 14px !important;
-    border: 1px solid #dfeaf7 !important;
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    color: #111827 !important;
-    font-size: 13px !important;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04) !important;
-    transition:
-            border-color 0.15s ease,
-            box-shadow 0.15s ease,
-            background-color 0.15s ease;
-}
-
-.signup-date-picker .dp__input:hover {
-    border-color: #bddaff !important;
-}
-
-.signup-date-picker .dp__input:focus {
-    border-color: #4aa3ff !important;
-    box-shadow: 0 0 0 3px rgba(74, 163, 255, 0.13) !important;
-}
-
-.signup-date-picker .dp__input_icon {
-    color: #6b7280 !important;
-}
-
-/* =========================
-   Notice
-========================= */
 
 .signup-notice {
     display: flex;
     align-items: center;
-    gap: 7px;
-    margin-top: -2px;
-    padding: 10px 12px;
-    border-radius: 14px;
+    gap: 8px;
+    padding: 11px 13px;
+    border-radius: 16px;
     background: #f8fbff;
-    color: #6b7280;
-    font-size: 11px;
-    letter-spacing: -0.25px;
+    color: #64748b;
+    font-size: 12px;
+    letter-spacing: -0.02em;
 }
 
 .notice-dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 999px;
-    background: #4aa3ff;
+    background: #4a90e2;
     flex-shrink: 0;
 }
 
-/* =========================
-   Submit
-========================= */
-
 .signup-submit-btn {
-    height: 46px !important;
-    border-radius: 15px !important;
-    background: linear-gradient(135deg, #4aa3ff, #2274d8) !important;
-    color: #ffffff !important;
-    font-size: 14px !important;
-    font-weight: 900 !important;
-    letter-spacing: -0.35px;
-    box-shadow: 0 9px 20px rgba(34, 116, 216, 0.27) !important;
+    width: 100%;
+    height: 54px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #6aa8ef 0%, #4a90e2 100%);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 14px 26px rgba(74, 144, 226, 0.24);
+    transition: all 0.2s ease;
 }
 
-.signup-submit-btn:hover {
-    filter: brightness(0.98);
+.signup-submit-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 28px rgba(74, 144, 226, 0.28);
 }
 
-.signup-submit-btn.v-btn--disabled {
-    background: #d7e2ef !important;
-    color: #ffffff !important;
-    box-shadow: none !important;
+.signup-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
-
-/* =========================
-   Link
-========================= */
 
 .auth-link-text {
-    margin-top: 14px;
+    margin-top: 18px;
     text-align: center;
-    font-size: 13px;
-    color: #6b7280;
-    letter-spacing: -0.25px;
+    font-size: 14px;
+    color: #64748b;
 }
 
 .auth-link-text a {
-    color: #2274d8;
+    color: #2f80ed;
     font-weight: 800;
     text-decoration: none;
 }
@@ -474,24 +356,17 @@
     text-decoration: underline;
 }
 
-/* =========================
-   Mobile
-========================= */
-
 @media (max-width: 600px) {
-    .signup-box {
-        max-width: 100%;
-    }
-
-    .profile-preview {
+    .signup-profile-card {
         padding: 12px;
+        border-radius: 16px;
     }
 
     .profile-avatar {
-        width: 42px;
-        height: 42px;
+        width: 44px;
+        height: 44px;
         border-radius: 14px;
-        font-size: 18px;
+        font-size: 19px;
     }
 
     .two-column {
@@ -499,11 +374,36 @@
     }
 
     .input-check-row {
-        gap: 6px;
+        gap: 8px;
     }
 
     .input-check-btn {
-        min-width: 64px !important;
-        padding: 0 10px !important;
+        width: 70px;
     }
+
+    .field-shell,
+    .input-check-btn,
+    .gender-chip,
+    .signup-date-picker :deep(.dp__input) {
+        height: 48px !important;
+        border-radius: 14px !important;
+    }
+
+    .chat-input-native {
+        border-radius: 14px;
+    }
+}
+
+.chat-input-native[readonly] {
+    cursor: default;
+    color: #64748b;
+}
+
+.age-input[readonly] {
+    color: #1e293b;
+    cursor: default;
+}
+
+.age-input[readonly]::placeholder {
+    color: #a0aec0;
 }
