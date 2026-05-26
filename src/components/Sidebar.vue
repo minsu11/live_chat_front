@@ -104,7 +104,7 @@
     <ProfileModal
         v-if="selectedProfile"
         :user="selectedProfile"
-        :is-me="selectedProfile?.isMe"
+        :is-me="selectedProfile?.me || selectedProfile?.isMe"
         @close="closeProfile"
         @update-profile="handleUpdateProfile"
         @open-settings="$emit('open-settings')"
@@ -283,11 +283,21 @@ export default {
 
     async openProfile(user) {
       try {
-        const userUuid = user.uuid;
-        const profile = getUserProfileByUuid(userUuid);
+        const userUuid = user?.uuid;
 
-        profile.uuid = userUuid;
-        this.selectedProfile = {...profile, isMe: false};
+        if (!userUuid) {
+          this.$emit('toast', '사용자 정보를 찾을 수 없어요');
+          return;
+        }
+
+        const profile = await getUserProfileByUuid(userUuid);
+
+        console.log('profile:', profile);
+
+        this.selectedProfile = {
+          ...profile,
+          isMe: profile.me ?? false
+        };
       } catch (e) {
         console.error('프로필 조회 실패', e);
         this.$emit('toast', '프로필을 불러오지 못했어요');
