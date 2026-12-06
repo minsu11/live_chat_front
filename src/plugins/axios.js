@@ -10,9 +10,6 @@ const api = axios.create({
     withCredentials: true, // 쿠키 자동 전송
 });
 
-// api.defaults.headers.post['Content-Type'] = 'application/json';
-// api.defaults.headers.put['Content-Type'] = 'application/json';
-
 let isRefreshing = false;
 let failedQueue = [];
 
@@ -60,7 +57,7 @@ api.interceptors.response.use(
             try {
                 // Auth 서버에 재발급 요청 (쿠키 기반)
                 await axios.post(
-                    import.meta.env.VITE_AUTH_BASE_URL + '/reissue',
+                    `${import.meta.env.VITE_AUTH_API_BASE_URL}/reissue`,
                     {},
                     { withCredentials: true }
                 );

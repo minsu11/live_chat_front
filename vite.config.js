@@ -31,11 +31,12 @@ export default defineConfig(({ mode }) => {
                     secure: false,
                     ws: true,
                 },
-                '/auth': {
-                    target: env.VITE_PROXY_TARGET,
+                '/a': {
+                    target: env.VITE_AUTH_PROXY_TARGET,
                     changeOrigin: true,
                     secure: false,
                     ws: true,
+                    rewrite: path => path.replace(/^\/a/, ''),
                 },
                 '/uploads': {
                     target: env.VITE_PROXY_TARGET,

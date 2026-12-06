@@ -1,6 +1,10 @@
 <template>
   <aside class="sidebar">
-    <h2 class="logo">ChatOn</h2>
+    <div class="sidebar-top">
+      <h2 class="logo">Chatalk</h2>
+
+      <MenuDropdown @open-settings="$emit('open-settings')"/>
+    </div>
 
     <!-- 내 프로필 -->
     <div class="my-profile" @click="openMyProfile">
@@ -36,17 +40,28 @@
 
     <div class="notification-box">
       <button
-          class="notification-btn"
-          :disabled="isNotificationButtonDisabled"
-          @click="$emit('enable-browser-notification')"
+          class="notification-icon-btn"
+          :class="{ active: globalNotificationEnabled }"
+          :disabled="notificationPermission === 'unsupported'"
+          :title="notificationButtonTitle"
+          @click="$emit('toggle-global-notification')"
       >
-        {{ notificationButtonText }}
+        <v-icon>
+          {{ globalNotificationEnabled ? 'mdi-bell-ring' : 'mdi-bell-off-outline' }}
+        </v-icon>
       </button>
-      <p class="notification-status">{{ notificationStatusText }}</p>
-      <p v-if="notificationPermission === 'denied'" class="notification-guide">
-        주소창 왼쪽 사이트 권한에서 알림을 허용해 주세요.
-      </p>
+
+      <div class="notification-copy">
+        <div class="notification-title">
+          {{ globalNotificationEnabled ? '전체 알림 켜짐' : '전체 알림 꺼짐' }}
+        </div>
+        <p class="notification-status">{{ notificationStatusText }}</p>
+      </div>
     </div>
+
+    <p v-if="notificationPermission === 'denied'" class="notification-guide">
+      브라우저에서 알림이 차단되어 있어요. 주소창 왼쪽 사이트 권한에서 알림을 허용해 주세요.
+    </p>
 
 
     <!-- 대화방 헤더 -->
@@ -89,9 +104,10 @@
     <ProfileModal
         v-if="selectedProfile"
         :user="selectedProfile"
-        :is-me="selectedProfile?.isMe"
+        :is-me="selectedProfile?.me || selectedProfile?.isMe"
         @close="closeProfile"
         @update-profile="handleUpdateProfile"
+        @open-settings="$emit('open-settings')"
     />
   </aside>
 </template>
@@ -104,15 +120,30 @@ import GroupChatCreateModal from '@/components/sidebar/GroupChatCreateModal.vue'
 import defaultProfile from '@/assets/default_image.png';
 import api from '@/plugins/axios.js';
 import { getFriends } from '@/assets/js/friend.js';
+import MenuDropdown from '@/components/MenuDropdown.vue';
+import {getUserProfileByUuid} from "@/assets/js/profile.js";
 
 export default {
   name: 'Sidebar',
+
+  emits: [
+    'changeView',
+    'open-chat',
+    'group-room-created',
+    'enable-browser-notification',
+    'toggle-global-notification',
+    'open-settings',
+    'toast'
+  ],
+
   components: {
     ChatList,
     FriendList,
     ProfileModal,
-    GroupChatCreateModal
+    GroupChatCreateModal,
+    MenuDropdown
   },
+
   props: {
     currentView: {
       type: String,
@@ -129,6 +160,10 @@ export default {
     notificationPermission:{
       type: String,
       default: 'unsupported'
+    },
+    globalNotificationEnabled: {
+      type: Boolean,
+      default: true
     }
   },
   data() {
@@ -152,32 +187,29 @@ export default {
   },
   computed: {
     notificationStatusText() {
+      if (!this.globalNotificationEnabled) {
+        return '새 메시지 알림을 받지 않습니다.';
+      }
+
       switch (this.notificationPermission) {
         case 'granted':
-          return '브라우저 알림이 켜져 있어요';
+          return '새 메시지가 오면 브라우저 알림을 표시합니다.';
         case 'denied':
-          return '브라우저 알림이 차단되어 있어요';
+          return '브라우저 권한이 차단되어 알림을 표시할 수 없습니다.';
         case 'default':
-          return '브라우저 알림이 꺼져 있어요';
+          return '클릭하면 브라우저 알림 권한을 요청합니다.';
         default:
-          return '이 브라우저는 알림을 지원하지 않아요';
+          return '이 브라우저는 알림을 지원하지 않습니다.';
       }
     },
-    notificationButtonText() {
-      switch (this.notificationPermission) {
-        case 'granted':
-          return '알림 켜짐';
-        case 'denied':
-          return '권한 차단됨';
-        case 'default':
-          return '브라우저 알림 켜기';
-        default:
-          return '지원 안 됨';
+
+    notificationButtonTitle() {
+      if (this.notificationPermission === 'unsupported') {
+        return '이 브라우저는 알림을 지원하지 않습니다.';
       }
-    },
-    isNotificationButtonDisabled() {
-      return this.notificationPermission === 'granted' || this.notificationPermission === 'unsupported';
-    },
+
+      return this.globalNotificationEnabled ? '전체 알림 끄기' : '전체 알림 켜기';
+    }
   },
   methods: {
     async loadFriends() {
@@ -251,11 +283,21 @@ export default {
 
     async openProfile(user) {
       try {
-        const userId = user.uuid;
-        const profile = await api.get(`/v1/users/${userId}/profile/detail`);
+        const userUuid = user?.uuid;
 
-        profile.uuid = userId;
-        this.selectedProfile = {...profile, isMe: false};
+        if (!userUuid) {
+          this.$emit('toast', '사용자 정보를 찾을 수 없어요');
+          return;
+        }
+
+        const profile = await getUserProfileByUuid(userUuid);
+
+        console.log('profile:', profile);
+
+        this.selectedProfile = {
+          ...profile,
+          isMe: profile.me ?? false
+        };
       } catch (e) {
         console.error('프로필 조회 실패', e);
         this.$emit('toast', '프로필을 불러오지 못했어요');
@@ -343,144 +385,217 @@ export default {
 .sidebar {
   display: flex;
   flex-direction: column;
-  width: 300px;
-  border-right: 1px solid #e9ecef;
-  background: #fff;
+  width: 320px;
+  min-width: 320px;
+  height: 100vh;
+  border-right: 1px solid #e6eef8;
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+  color: #1e293b;
+  overflow: hidden;
+}
+
+.sidebar-top {
+  height: 72px;
+  padding: 0 14px 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
 }
 
 .logo {
-  font-size: 20px;
-  font-weight: bold;
-  margin-bottom: 10px;
-  color: #4dabf7;
-  text-align: center;
+  margin: 0;
+  font-size: 27px;
+  font-weight: 900;
+  color: #2f80ed;
+  letter-spacing: -0.06em;
 }
 
 .my-profile {
   display: flex;
   align-items: center;
-  padding: 10px;
+  gap: 12px;
+  margin: 0 14px 14px;
+  padding: 14px;
   cursor: pointer;
-  border-bottom: 1px solid #e9ecef;
+  border: 1px solid #e4efff;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #f3f8ff, #ffffff);
+  box-shadow: 0 10px 28px rgba(74, 144, 226, 0.08);
+  transition: all 0.18s ease;
 }
 
 .my-profile:hover {
-  background: #f8f9fa;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(74, 144, 226, 0.13);
 }
 
 .avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  margin-right: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
   object-fit: cover;
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 18px rgba(74, 144, 226, 0.18);
+  flex-shrink: 0;
 }
 
 .info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .name {
-  font-weight: bold;
+  font-size: 15px;
+  font-weight: 900;
+  color: #1e293b;
+  letter-spacing: -0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .status {
+  margin-top: 4px;
   font-size: 12px;
-  color: #868e96;
+  color: #64748b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .menu-buttons {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
-  justify-content: center;
-  margin-bottom: 10px;
-  padding: 0 10px;
+  padding: 0 14px;
+  margin-bottom: 12px;
 }
 
 .menu-btn {
-  min-width: 100px;
+  min-width: 0 !important;
+  height: 42px !important;
+  border-radius: 16px !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
 }
 
-.search-box {
-  padding: 0 4px;
-  margin-bottom: 10px;
+.notification-box {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 14px 12px;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #e6eef8;
+  border-radius: 20px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
 }
 
-.search-input {
+.notification-icon-btn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 15px;
+  background: #eef2f7;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.notification-icon-btn.active {
+  background: linear-gradient(135deg, #6aa8ef 0%, #4a90e2 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 20px rgba(74, 144, 226, 0.22);
+}
+
+.notification-icon-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.notification-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.notification-copy {
+  min-width: 0;
+}
+
+.notification-title {
   font-size: 13px;
-  margin: 10px;
-  width: calc(100% - 20px);
+  font-weight: 900;
+  color: #1e293b;
+  letter-spacing: -0.03em;
+}
+
+.notification-status {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+.notification-guide {
+  margin: -4px 16px 12px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 .chat-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px 10px 14px;
+  padding: 2px 16px 12px;
 }
 
 .chat-header-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #212529;
+  font-size: 16px;
+  font-weight: 900;
+  color: #1e293b;
+  letter-spacing: -0.03em;
 }
 
 .chat-create-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border: none;
-  border-radius: 50%;
-  background: #38d9a9;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #6aa8ef 0%, #4a90e2 100%);
   color: white;
   font-size: 20px;
-  font-weight: bold;
+  font-weight: 900;
   cursor: pointer;
   line-height: 1;
-}
-
-.chat-create-btn:hover {
-  background: #20c997;
+  box-shadow: 0 8px 18px rgba(74, 144, 226, 0.22);
 }
 
 .list-container {
   flex: 1;
   overflow-y: auto;
+  padding: 0 8px 12px;
 }
 
-.notification-box {
-  margin: 12px 0 8px;
-  padding: 10px 12px;
-  background: #f8f9fa;
-  border-radius: 10px;
+.list-container::-webkit-scrollbar {
+  width: 7px;
 }
 
-.notification-btn {
-  width: 100%;
-  border: 0;
-  border-radius: 8px;
-  padding: 10px 12px;
-  background: #4dabf7;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
+.list-container::-webkit-scrollbar-thumb {
+  background: rgba(88, 119, 163, 0.22);
+  border-radius: 999px;
 }
 
-.notification-btn:disabled {
-  background: #ced4da;
-  cursor: default;
-}
-
-.notification-status {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #495057;
-}
-
-.notification-guide {
-  margin-top: 6px;
-  font-size: 11px;
-  color: #868e96;
-  line-height: 1.4;
+.list-container::-webkit-scrollbar-track {
+  background: transparent;
 }
 </style>

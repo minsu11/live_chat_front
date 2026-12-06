@@ -180,217 +180,268 @@ export default {
 </script>
 
 <style scoped>
-/* 트리거 버튼 (햄버거 아이콘) */
 .room-settings-trigger {
-  background: none;
+  width: 36px;
+  height: 36px;
+  background: #f1f5f9;
   border: none;
   cursor: pointer;
-  padding: 8px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  transition: background-color 0.2s;
+  border-radius: 14px;
+  transition: background-color 0.18s ease;
 }
 
 .room-settings-trigger:hover {
-  background-color: #f1f3f5;
+  background: #e2e8f0;
 }
 
-/* 1. 뒷배경 어둡게 (Backdrop) */
+.room-settings-trigger svg {
+  stroke: #64748b;
+  width: 20px;
+  height: 20px;
+}
+
 .drawer-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.4);
-  z-index: 9998; /* 채팅 패널보다 무조건 위에 */
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+  z-index: 9998;
 }
 
-/* 백드롭 부드럽게 나타나는 애니메이션 */
-.fade-enter-active, .fade-leave-active {
-  transition: opacity 0.3s;
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.22s ease;
 }
 
-.fade-enter-from, .fade-leave-to {
+.fade-enter-from,
+.fade-leave-to {
   opacity: 0;
 }
 
-/* 2. 사이드 서랍장 (Drawer) 기본 설정 (화면 오른쪽 밖에 숨어있음) */
 .settings-drawer {
   position: fixed;
   top: 0;
-  right: -320px; /* 서랍 가로폭만큼 마이너스 줘서 숨김 */
-  width: 300px;
+  right: -360px;
+  width: 340px;
   height: 100vh;
   background: #ffffff;
-  z-index: 9999; /* 백드롭보다 한 칸 위 */
-  box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1);
+  z-index: 9999;
+  box-shadow: -18px 0 50px rgba(38, 78, 126, 0.16);
   display: flex;
   flex-direction: column;
-  transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* 스르륵 나오는 애니메이션 */
+  transition: right 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  border-left: 1px solid #e6eef8;
 }
 
-/* 서랍장이 열렸을 때 (화면 우측에 딱 붙음) */
 .settings-drawer.is-open {
   right: 0;
 }
 
-/* 서랍장 헤더 */
 .drawer-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid #f1f3f5;
+  padding: 26px 24px 20px;
+  background: linear-gradient(135deg, #f3f8ff 0%, #ffffff 100%);
+  border-bottom: 1px solid #eef2f7;
 }
 
 .drawer-header h3 {
   margin: 0;
-  font-size: 18px;
-  color: #212529;
+  font-size: 22px;
+  font-weight: 900;
+  color: #1e293b;
+  letter-spacing: -0.05em;
 }
 
 .close-btn {
-  background: none;
+  width: 36px;
+  height: 36px;
+  background: #ffffff;
   border: none;
-  font-size: 20px;
+  border-radius: 14px;
+  font-size: 16px;
   cursor: pointer;
-  color: #868e96;
+  color: #64748b;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
 }
 
-/* 서랍장 내용물 (버튼들) */
 .drawer-content {
   flex: 1;
-  padding: 10px 0;
+  padding: 18px 18px 0;
   overflow-y: auto;
+}
+
+.drawer-content::-webkit-scrollbar {
+  width: 7px;
+}
+
+.drawer-content::-webkit-scrollbar-thumb {
+  background: rgba(88, 119, 163, 0.22);
+  border-radius: 999px;
+}
+
+.menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .menu-item {
   width: 100%;
   display: flex;
   align-items: center;
-  padding: 16px 20px;
-  background: none;
-  border: none;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #eef2f7;
+  border-radius: 18px;
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.2s;
+  transition: all 0.18s ease;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.035);
 }
 
 .menu-item:hover {
-  background-color: #f8f9fa;
+  transform: translateY(-1px);
+  border-color: #d9e6f5;
+  box-shadow: 0 12px 28px rgba(74, 144, 226, 0.10);
 }
 
 .menu-item .icon {
-  font-size: 20px;
-  margin-right: 14px;
-  width: 24px;
-  text-align: center;
+  width: 38px;
+  height: 38px;
+  margin-right: 12px;
+  border-radius: 14px;
+  background: #eef6ff;
+  color: #2f80ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
 }
 
 .menu-item .text {
-  font-size: 16px;
-  color: #495057;
-  font-weight: 500;
-}
-
-.menu-item.danger .text {
-  color: #fa5252; /* 나가기 버튼은 빨간색 포인트 */
-}
-
-/* 항목 사이 구분선 */
-.divider {
-  height: 8px;
-  background-color: #f1f3f5;
-  margin: 8px 0;
+  font-size: 14px;
+  color: #1e293b;
+  font-weight: 900;
 }
 
 .divider {
+  height: 1px;
   border: none;
-  border-top: 8px solid #f8f9fa; /* 굵은 회색 구분선 */
-  margin: 0;
+  background: #eef2f7;
+  margin: 18px 0;
 }
 
-/* 대화 상대 섹션 */
 .members-section {
-  padding: 20px;
-  flex: 1; /* 남은 공간을 모두 차지하게 함 */
-  overflow-y: auto; /* 멤버가 많으면 스크롤 생성 */
+  padding: 0 0 18px;
 }
 
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 13px;
 }
 
 .section-header h4 {
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #868e96;
+  font-size: 15px;
+  font-weight: 900;
+  color: #1e293b;
 }
 
 .invite-btn-small {
-  background: transparent;
+  height: 32px;
+  padding: 0 10px;
+  background: #eef6ff;
   border: none;
-  font-size: 13px;
-  font-weight: 600;
-  color: #4dabf7;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #2f80ed;
   cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
 }
 
 .invite-btn-small:hover {
-  background: #e7f5ff;
+  background: #dceeff;
 }
 
-/* 멤버 리스트 아이템 */
 .member-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 9px;
 }
 
 .member-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+  padding: 10px;
+  border: 1px solid #eef2f7;
+  border-radius: 17px;
+  background: #ffffff;
 }
 
 .member-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
   object-fit: cover;
-  background-color: #f1f3f5; /* 이미지 없을 때 대비 */
-  border: 1px solid #e9ecef;
+  background-color: #f1f5f9;
+  border: 2px solid #ffffff;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
 }
 
 .member-name {
-  font-size: 15px;
-  color: #212529;
-  font-weight: 500;
+  font-size: 14px;
+  color: #1e293b;
+  font-weight: 900;
 }
 
-/* '나'를 표시하는 뱃지 */
 .me-badge {
-  background: #f1f3f5;
-  color: #868e96;
+  background: #eef6ff;
+  color: #2f80ed;
   font-size: 11px;
-  font-weight: bold;
-  padding: 2px 6px;
-  border-radius: 12px;
-  margin-left: 4px;
+  font-weight: 900;
+  padding: 3px 7px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+
+.drawer-footer {
+  padding: 18px;
+  border-top: 1px solid #eef2f7;
+  background: #ffffff;
+}
+
+.leave-btn {
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: 16px;
+  background: #fff1f2;
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+
+.leave-btn:hover {
+  background: #ffe4e6;
 }
 
 :deep(.modal-overlay),
-:deep(.modal-container){
+:deep(.modal-container) {
   z-index: 10001 !important;
 }
-
 </style>

@@ -1,48 +1,409 @@
-.signup-box {
-    max-width: 500px;
+.signup-page {
+    display: flex;
+    flex-direction: column;
 }
 
-.inline-row {
+.signup-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    margin-bottom: 22px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #f3f8ff, #ffffff);
+    border: 1px solid #e4efff;
+    box-shadow: 0 10px 28px rgba(74, 144, 226, 0.08);
+}
+
+.profile-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #6aa8ef 0%, #4a90e2 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    font-weight: 900;
+    box-shadow: 0 10px 24px rgba(74, 144, 226, 0.26);
+    flex-shrink: 0;
+}
+
+.profile-info {
+    min-width: 0;
+}
+
+.profile-name {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #1e293b;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-sub {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: #7b8794;
+    letter-spacing: -0.02em;
+}
+
+.signup-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 2px;
+}
+
+.section-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #1e293b;
+    letter-spacing: -0.03em;
+}
+
+.section-desc {
+    font-size: 12px;
+    color: #94a3b8;
+    letter-spacing: -0.02em;
+}
+
+.field-shell {
+    width: 100%;
+    height: 50px;
+    border: 1px solid #d9e6f5;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: all 0.2s ease;
+}
+
+.field-shell:hover {
+    border-color: #bddaff;
+}
+
+.field-shell:focus-within {
+    border-color: #7fb2f4;
+    box-shadow: 0 0 0 4px rgba(127, 178, 244, 0.16);
+}
+
+.field-shell.error {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.10);
+}
+
+.chat-input-native {
+    width: 100%;
+    height: 100%;
+    padding: 0 16px;
+    border: none;
+    outline: none;
+    border-radius: 16px;
+    background: transparent;
+    color: #1e293b;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+}
+
+.chat-input-native::placeholder {
+    color: #a0aec0;
+}
+
+.chat-input-native:-webkit-autofill,
+.chat-input-native:-webkit-autofill:hover,
+.chat-input-native:-webkit-autofill:focus,
+.chat-input-native:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+    -webkit-text-fill-color: #1e293b !important;
+    transition: background-color 9999s ease-in-out 0s !important;
+}
+
+.input-check-row {
     display: flex;
     align-items: flex-start;
     gap: 10px;
 }
 
-.inline-row .grow {
+.input-check-field {
     flex: 1;
+    min-width: 0;
 }
 
-.inline-row .v-btn {
-    min-width: 100px;
-    height: 40px;
-    margin-top: 2px;
+.input-check-btn {
+    width: 76px;
+    height: 50px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #6aa8ef 0%, #4a90e2 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(74, 144, 226, 0.22);
+    transition: all 0.2s ease;
 }
 
-.date-field {
+.input-check-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(74, 144, 226, 0.28);
+}
+
+.input-check-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.field-message {
+    margin: -5px 0 0 4px;
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+}
+
+.field-message.success {
+    color: #2f80ed;
+}
+
+.field-message.error {
+    color: #ef4444;
+}
+
+.gender-select {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.gender-chip {
+    height: 48px;
+    border: 1px solid #d9e6f5;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.gender-chip:hover {
+    border-color: #bddaff;
+    color: #2f80ed;
+}
+
+.gender-chip.active {
+    border-color: #7fb2f4;
+    background: #eef6ff;
+    color: #2f80ed;
+    box-shadow: 0 0 0 4px rgba(127, 178, 244, 0.13);
+}
+
+.two-column {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 10px;
+    align-items: start;
+}
+
+.compact-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.compact-label {
+    height: 16px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    letter-spacing: -0.02em;
+}
+
+/* DatePicker input */
+.signup-date-picker {
     width: 100%;
 }
 
-.date-label {
-    display: block;
-    font-size: 14px;
-    color: #555;
-    margin-bottom: 8px;
-    font-weight: 500;
+.signup-date-picker :deep(.dp__input_wrap) {
+    width: 100%;
 }
 
-/* 회원가입은 필드가 많아서 간격 조금 더 촘촘하게 */
-.signup-form .v-input,
-.signup-form .date-field {
-    margin-bottom: 12px;
+.signup-date-picker :deep(.dp__input) {
+    width: 100% !important;
+    height: 50px !important;
+    padding: 0 16px 0 42px !important;
+    border: 1px solid #d9e6f5 !important;
+    border-radius: 16px !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+    font-size: 14px !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+    transition: all 0.2s ease !important;
+}
+
+.signup-date-picker :deep(.dp__input:hover) {
+    border-color: #bddaff !important;
+}
+
+.signup-date-picker :deep(.dp__input:focus) {
+    border-color: #7fb2f4 !important;
+    box-shadow: 0 0 0 4px rgba(127, 178, 244, 0.16) !important;
+}
+
+.signup-date-picker :deep(.dp__input_icon) {
+    left: 14px;
+    color: #64748b !important;
+}
+
+.signup-date-picker :deep(.dp__clear_icon) {
+    color: #94a3b8 !important;
+}
+
+
+.date-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.date-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    letter-spacing: -0.02em;
+}
+
+.signup-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 13px;
+    border-radius: 16px;
+    background: #f8fbff;
+    color: #64748b;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+}
+
+.notice-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #4a90e2;
+    flex-shrink: 0;
+}
+
+.signup-submit-btn {
+    width: 100%;
+    height: 54px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #6aa8ef 0%, #4a90e2 100%);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 14px 26px rgba(74, 144, 226, 0.24);
+    transition: all 0.2s ease;
+}
+
+.signup-submit-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 28px rgba(74, 144, 226, 0.28);
+}
+
+.signup-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.auth-link-text {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.auth-link-text a {
+    color: #2f80ed;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.auth-link-text a:hover {
+    text-decoration: underline;
 }
 
 @media (max-width: 600px) {
-    .inline-row {
-        flex-direction: column;
+    .signup-profile-card {
+        padding: 12px;
+        border-radius: 16px;
     }
 
-    .inline-row .v-btn {
-        width: 100%;
-        margin-top: 0;
+    .profile-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        font-size: 19px;
     }
+
+    .two-column {
+        grid-template-columns: 1fr;
+    }
+
+    .input-check-row {
+        gap: 8px;
+    }
+
+    .input-check-btn {
+        width: 70px;
+    }
+
+    .field-shell,
+    .input-check-btn,
+    .gender-chip,
+    .signup-date-picker :deep(.dp__input) {
+        height: 48px !important;
+        border-radius: 14px !important;
+    }
+
+    .chat-input-native {
+        border-radius: 14px;
+    }
+}
+
+.chat-input-native[readonly] {
+    cursor: default;
+    color: #64748b;
+}
+
+.age-input[readonly] {
+    color: #1e293b;
+    cursor: default;
+}
+
+.age-input[readonly]::placeholder {
+    color: #a0aec0;
 }
